@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學跡 LearnTrace 研究端使用者流程</title>
+<style>
+:root { --ink:#1f2233; --ink2:#4a4f6a; --mute:#8e94b4; --line:#e3e6f2; --bg:#f1f2f8; --navy:#2e3148; --red:#d9573b; --green:#3f8f7a; --card:rgba(255,255,255,.78); }
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; }
+body { font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; color:var(--ink); font-size:16px; line-height:1.6;
+  background:radial-gradient(1200px 600px at 10% -10%,#e6e3f5 0,transparent 60%),radial-gradient(900px 600px at 100% 0,#dcefe9 0,transparent 55%),var(--bg); background-attachment:fixed; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
+header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:12px 24px; background:rgba(255,255,255,.72); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+header h1 { font-size:18px; margin:0; cursor:pointer; }
+header h1 small { font-weight:500; color:var(--ink2); margin-left:8px; font-size:15px; }
+.roles { margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.roles span { color:var(--ink2); font-size:14px; margin-right:4px; }
+.chip { padding:6px 14px; border-radius:999px; background:#fff; border:1px solid var(--line); font-size:14px; }
+.chip[aria-pressed=true] { background:var(--navy); color:#fff; border-color:var(--navy); }
+main { max-width:1360px; margin:0 auto; padding:24px; }
+.card { background:var(--card); backdrop-filter:blur(10px); border:1px solid #fff; border-radius:18px; box-shadow:0 8px 30px rgba(46,49,72,.08); }
+.intro { font-size:17px; color:var(--ink2); margin:4px 0 20px; }
+.lane { display:grid; grid-template-columns:150px 1fr; gap:14px; align-items:stretch; }
+.lane-name { border-radius:16px; color:#fff; font-weight:700; font-size:20px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:12px; }
+.lane-name small { font-weight:500; font-size:13px; opacity:.85; margin-top:6px; }
+.secs { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.sec { text-align:left; padding:18px 18px 14px; display:flex; flex-direction:column; transition:transform .18s, box-shadow .18s; }
+.sec:hover { transform:translateY(-3px); box-shadow:0 14px 36px rgba(46,49,72,.16); }
+.sec .n { width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; display:inline-flex; align-items:center; justify-content:center; margin-right:10px; flex:none; }
+.sec h2 { font-size:20px; margin:0 0 6px; display:flex; align-items:center; }
+.sec p { margin:0 0 10px; color:var(--ink2); font-size:14.5px; }
+.sec ol { margin:0; padding-left:20px; font-size:14.5px; color:var(--ink); flex:1; }
+.sec ol li { margin:2px 0; }
+.sec .go { margin-top:12px; color:var(--red); font-weight:700; font-size:15px; }
+.sec.off { opacity:.38; }
+.sec.off .go::after { content:"（這個身分進不去）"; color:var(--ink2); font-weight:500; }
+.mid { margin:14px 0; padding:12px 18px; border-radius:14px; background:var(--line); text-align:center; font-weight:700; color:var(--ink2); }
+b.k { color:var(--red); font-weight:700; }
+.wrap { display:grid; grid-template-columns:250px 1fr; gap:20px; align-items:start; }
+nav.side { position:sticky; top:76px; padding:12px; max-height:calc(100vh - 96px); overflow:auto; }
+nav.side .s { display:block; width:100%; text-align:left; padding:9px 10px; border-radius:10px; font-weight:700; font-size:15px; }
+nav.side .s small { display:block; font-weight:500; color:var(--mute); font-size:12px; }
+nav.side .s.on { background:var(--navy); color:#fff; }
+nav.side .s.on small { color:#c9cde3; }
+nav.side .s.off { opacity:.4; }
+nav.side .p { display:block; width:100%; text-align:left; padding:6px 10px 6px 22px; border-radius:8px; font-size:14px; color:var(--ink2); }
+nav.side .p.on { background:#fff; color:var(--ink); font-weight:700; box-shadow:0 2px 8px rgba(46,49,72,.08); }
+.crumb { color:var(--ink2); font-size:14px; margin-bottom:2px; }
+.say { font-size:24px; font-weight:700; margin:0 0 14px; }
+.stage { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; align-items:start; }
+.shot { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#fff; }
+.shot img { display:block; width:100%; height:auto; }
+.box { position:absolute; border:3px solid var(--red); border-radius:8px; transition:opacity .2s, box-shadow .2s; cursor:pointer; }
+.box i { position:absolute; left:2px; top:2px; width:28px; height:28px; border-radius:50%; background:var(--red); color:#fff; font-style:normal; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; transform:translate(-50%,-50%); }
+.shot.focus .box { opacity:.18; }
+.shot.focus .box.on { opacity:1; box-shadow:0 0 0 9999px rgba(31,34,51,.42); }
+.items { list-style:none; margin:0; padding:0; }
+.items li { display:grid; grid-template-columns:34px 1fr; gap:10px; padding:10px; border-radius:12px; cursor:pointer; }
+.items li.on { background:#fff; box-shadow:0 4px 14px rgba(46,49,72,.1); }
+.items li i { width:30px; height:30px; border-radius:50%; background:var(--red); color:#fff; font-style:normal; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.items b { display:block; font-size:16.5px; }
+.items span { color:var(--ink2); font-size:14.5px; }
+.hint { color:var(--mute); font-size:13px; margin:10px 10px 6px; }
+.flow { padding:26px 30px; }
+.flow ol { list-style:none; margin:0; padding:0; counter-reset:f; }
+.flow ol li { counter-increment:f; display:grid; grid-template-columns:44px 1fr; gap:14px; align-items:center; font-size:20px; padding:9px 0; }
+.flow ol li::before { content:counter(f); width:40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:17px; }
+.notes { margin-top:18px; padding:14px 18px; border-radius:12px; background:var(--bg); color:var(--green); font-size:15.5px; }
+.notes b { color:var(--ink); display:block; margin-bottom:4px; }
+.notes ul { margin:0; padding-left:20px; }
+.pager { display:flex; align-items:center; gap:12px; margin-top:18px; }
+.pager button { padding:10px 20px; border-radius:999px; background:#fff; border:1px solid var(--line); font-weight:700; }
+.pager button.next { background:var(--navy); color:#fff; border-color:var(--navy); }
+.pager button:disabled { opacity:.35; cursor:default; }
+.pager .at { color:var(--ink2); font-size:14px; margin:0 auto; }
+footer { text-align:center; color:var(--mute); font-size:13px; padding:8px 0 28px; }
+@media (max-width:1000px) { .wrap,.stage,.lane { grid-template-columns:1fr; } nav.side { position:static; max-height:none; } .secs { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="home" title="回到整體流程">學跡 LearnTrace<small>研究端使用者流程</small></h1>
+  <div class="roles"><span>我的身分</span>
+    <button class="chip" data-role="all" aria-pressed="true">全部</button>
+    <button class="chip" data-role="acct">帳號管理者</button>
+    <button class="chip" data-role="data">研究人員</button>
+    <button class="chip" data-role="lead">最高權限</button>
+  </div>
+</header>
+<main id="app"></main>
+<footer>2026 年 12 月版｜畫面是示範資料，學生為虛構｜鍵盤 ← → 換頁，Esc 回整體流程</footer>
+<script>
+const DATA = [{"sec":"開始使用","who":"研究團隊","lead":"登入後有兩個工作空間：「管理營運」管帳號與系統，「研究資訊」看研究資料。","flow":["打開 learntrace.17learn.cc，用研究團隊的帳號登入","左上角切換兩個工作空間：「管理營運」或「研究資訊」","左邊選單選功能；找不到就在右上角「找功能」打關鍵字","上面那一列選時間範圍、縣市、學校，整頁數字跟著變","看到待處理的事，點「查看」或「處理」直接過去"],"notes":["帳號管理者只看得到「管理營運」，研究人員只看得到「研究資訊」，最高權限兩邊都有。","研究資訊這一邊只有同意研究的班，學生一律是研究代碼，沒有姓名。"],"shots":[{"id":"login","say":"用研究團隊的帳號登入","items":[["帳號","研究團隊的帳號或電子郵件"],["密碼","第一次登入後請換掉"],["登入","登入後進到研究團隊的首頁"],["Google 登入","綁過 Google 帳號的人用"]],"vw":1366,"vh":860,"rects":[[295,334,374,46],[295,426,374,46],[295,496,374,46],[295,600,374,46]]},{"id":"ops-a","say":"「管理營運」首頁（一）：切換工作空間、選功能、選範圍","items":[["兩個工作空間","管理營運、研究資訊；只出現你進得去的"],["左邊選單","學校與推廣、帳號與權限、APP 與教學資源、系統監控"],["時間與範圍","本月、本學期、本學年、歷年累計；可再選縣市、學校、階段"],["找功能","打「撤回」「題目檔」「重發密碼」直接跳過去"]],"vw":1366,"vh":860,"rects":[[34,131,188,29],[31,207,194,653],[379,82,638,36],[1116,133,230,40]]},{"id":"ops-b","say":"「管理營運」首頁（二）：現在的狀況與待處理的事","items":[["即時狀況","進行中的課、學生加入、上傳、遮臉、異常、本月費用；每一格都能點"],["待處理","點「查看」或「處理」到那一頁"],["學校狀態","每間學校的班級、節次、用過的學生；點一列到學校設定"],["到研究資訊","接著看研究樣本與資料"]],"vw":1366,"vh":860,"rects":[[261,186,1084,109],[1285,372,46,202],[279,432,73,23],[620,702,183,21]]}]},{"sec":"學校與帳號","who":"管理營運","lead":"開一間新學校：建學校 → 綁 APP → 開功能 → 發老師帳號 → 把帳號密碼交給學校。","flow":["「學校管理」按「＋ 新增合作場域」，填校名與縣市","點那間學校的「設定」，照分頁一項一項設","「APP 與題目檔」勾這間學校用哪幾支學生 APP","「平台功能」決定老師看得到哪些功能；「影音授權」替各班登記","「一鍵匯入老師帳號」貼上老師姓名，平台編好帳號與初始密碼","「寄帳號密碼給學校」寄給學校管理者，由他發給老師"],"notes":["帳號是「學校代號＋流水號」（像 lili01），學校代號定了之後不能改。","還帶著班級的帳號不能刪，只能停用。"],"shots":[{"id":"schools","say":"「學校管理」：一列一間學校，按「設定」進去","items":[["新增合作場域","開一間新學校；記得填縣市"],["設定","進到這間學校的設定"],["平台預設的功能","沒有另外設定的學校，都照這一組"]],"vw":1366,"vh":860,"rects":[[1197,104,124,36],[1220,271,64,46],[285,485,125,25]]},{"id":"school","say":"學校設定：上面一排分頁，照順序設","items":[["回到學校清單","回上一層"],["學校的設定","基本資料、APP 與題目檔、平台功能、班級、影音授權"],["老師的帳號","匯入老師、寄帳號密碼、加入已有帳號的老師、帳號列表"],["改名稱與縣市","學校代號不能改"]],"vw":1366,"vh":860,"rects":[[260,79,142,46],[260,139,449,45],[711,139,538,45],[1213,228,108,36]]},{"id":"school-feat","say":"「平台功能」：這間學校的老師看得到哪些功能","items":[["跟平台預設／另外設","另外設只影響這間學校"],["功能開關","勾了老師才看得到；紅色「鎖著」表示老師看不到"]],"vw":1366,"vh":860,"rects":[[290,326,196,40],[307,434,20,421]]},{"id":"school-import","say":"「一鍵匯入老師帳號」：貼上姓名就編好帳號","items":[["學校代號","2 到 12 個小寫英文字母，第一次填、之後不能改"],["老師名單","一行一位；可以從 Excel 直接貼上"],["產生帳號","貼好名單後按；也可以選 CSV 檔"]],"vw":1366,"vh":860,"rects":[[285,372,340,48],[285,465,1036,140],[285,625,222,46]]},{"id":"school-mail","say":"「寄帳號密碼給學校」：把還沒發出去的帳號寄給學校管理者","items":[["待發的帳號","還沒有人登入過的帳號；密碼只會出現在信裡"],["學校管理者的信箱","每次自己填，寄出前請再確認一次"],["寄出","填好信箱才能按；每次寄信都會留紀錄"]],"vw":1366,"vh":860,"rects":[[285,317,1036,151],[285,517,340,48],[285,585,98,46]]},{"id":"labteam","say":"「研究團隊」：管理團隊成員的帳號與權限","items":[["研究團隊的帳號","帳號管理者、研究人員、最高權限"],["編輯","改這個人的身分"],["重設密碼","替他重設登入密碼"],["停用帳號","先停用，資料都留著"],["刪除帳號","刪掉就不能復原"]],"vw":1366,"vh":860,"rects":[[285,104,1036,25],[1139,249,64,46],[1211,249,94,46],[1109,316,94,46],[1211,316,94,46]]}]},{"sec":"APP、監控與支援","who":"管理營運","lead":"管學生 APP 的題目與 AI 引導，看系統有沒有異常，處理老師回報的問題。","flow":["「題目檔」上傳每支 APP 的題目，老師才看得到學生在回答什麼","「預設 AI 引導」替每支 APP 設一份，老師沒設定時就用它","「資安審核」登記外部 APP，七項都通過才標「通過」","「系統狀況」看異常、費用、用量；「AI 監控」看遮臉與逐字稿進度","「問題回報」看老師回報了什麼，標「處理中」或「已處理」"],"notes":["題目檔跟著 APP 走：兩間學校用同一支，會一起換。","異常只寫到班級與時間，不會出現學生姓名或座號。"],"shots":[{"id":"questions","say":"「題目檔」：每支學生 APP 一份題目","items":[["下載範例檔","看題目檔長什麼樣子"],["登記我們自己的 APP","填代號與名稱，之後上傳題目檔"],["改名稱","只改畫面上的名稱，代號不變"],["刪除 APP","要打一次代號才刪得掉"]],"vw":1366,"vh":860,"rects":[[285,240,109,46],[406,240,189,46],[1006,310,79,46],[1226,310,95,46]]},{"id":"guides","say":"「預設 AI 引導」：替每支 APP 設一份預設","items":[["預設 AI 引導","老師的課程沒設定時，學生的小幫手用這一份"],["設定","打開這支 APP 的引導，改完按「儲存」"]],"vw":1366,"vh":860,"rects":[[285,104,1036,25],[1244,212,64,46]]},{"id":"opsys","say":"「系統狀況」：有沒有異常、花了多少、用了多少","items":[["四個分頁","異常、費用、用量、帳號與權限"],["已讀","看過就按；只記在你這個帳號，不影響別人"]],"vw":1366,"vh":860,"rects":[[260,109,335,36],[1244,234,64,46]]},{"id":"reports","say":"「問題回報」：老師回報的問題在這裡處理","items":[["只看還沒處理完的","取消勾選就看到全部"],["處理說明","只有團隊自己看得到，不會回給老師"],["標狀態","「處理中」或「標成已處理」"]],"vw":1366,"vh":860,"rects":[[285,196,18,18],[285,377,340,48],[285,455,204,46]]}]},{"sec":"掌握有什麼資料","who":"研究資訊","lead":"先看整體：有多少學生可以分析、收到哪些資料、有什麼要先處理。","flow":["左上角切到「研究資訊」，先看「研究資訊儀表板」","「研究樣本」看從名冊到可分析，每一層剩多少人","「資料總覽」看文字、照片、錄音、影片、AI 對話各有多少","「資料品質」看要先處理的事（遮臉、時長、同意）","「班級資料矩陣」勾幾個班，帶到研究探索或下載資料集"],"notes":["每一個數字都可以點，會列出是哪幾班、哪幾筆。","「示範資料」是演示用的班，不會混進研究資料。"],"shots":[{"id":"res-a","say":"「研究資訊」首頁（一）：切換、選單、找功能","items":[["兩個工作空間","現在在「研究資訊」"],["研究資料／示範資料","平常看研究資料；演示時切到示範資料"],["左邊選單","研究資料庫、研究探索、我的研究、研究分析、研究規範與倫理"],["找功能","打功能名稱直接跳過去"]],"vw":1366,"vh":860,"rects":[[34,131,188,29],[38,182,180,40],[31,269,194,584],[1116,149,230,40]]},{"id":"res-b","say":"「研究資訊」首頁（二）：研究樣本一層一層看","items":[["四個主題","研究樣本、教學歷程、研究資料資源、研究方向"],["五個階段","名冊 → 同意研究 → 符合授權 → 有紀錄 → 可逐筆分析；點一層看那一層"],["分組方式","不分組、依學校、依教育階段"],["看是哪幾班","列出這一層是哪幾個班"]],"vw":1366,"vh":860,"rects":[[264,209,346,36],[270,275,320,574],[642,285,227,36],[1213,286,113,36]]},{"id":"overview","say":"「資料總覽」：各種資料收到多少","items":[["時間與範圍","選期間、縣市、學校"],["十種資料","文字、照片、錄音、影片、AI 對話、操作紀錄等；點了看明細"],["交件形式","文字與影音各占多少"],["各 APP 收到的紀錄","哪一支 APP 收到最多"],["到班級資料矩陣勾選","挑班級當研究範圍"]],"vw":1366,"vh":860,"rects":[[278,161,683,34],[260,254,1086,377],[285,572,71,27],[1014,572,150,27],[1186,90,145,30]]},{"id":"flow","say":"「研究樣本」：哪些班、多少學生可以用","items":[["班級","名冊的班 → 同意研究 → 有研究資料 → 人數夠"],["學生名冊","扣掉不納入研究的學生後剩多少"],["每一班","每一班同不同意、有沒有資料、能不能下載"]],"vw":1366,"vh":860,"rects":[[285,240,663,193],[1014,240,307,193],[285,551,53,27]]},{"id":"warn","say":"「資料品質」：要先處理的事","items":[["要先處理的事","照片影片還沒遮好、時長未知、沒同意研究的班"],["看各班","列出是哪幾個班"]],"vw":1366,"vh":860,"rects":[[285,240,107,27],[1186,351,69,36]]}]},{"sec":"看一個班","who":"研究資訊","lead":"選一個班，從總覽、課堂學習歷程、學習成效到研究分析，同一個範圍一路看下去。","flow":["「班級資料」依序選縣市、學校、老師、班級","再選課程、單元、節次；換分頁不用重選","「班級總覽」看交件率與每位學生交了什麼","「課堂學習歷程」看一節課的時間軸與學生的作品、對話","「學習成效」看學習目標達成與修改、問 AI 的變化","「研究分析」請 AI 依向度歸類，再由人審核"],"notes":["照片與影片研究端只看得到遮臉版；錄音是原檔。","AI 的歸類都標「AI 判讀」，不是事實紀錄，不能直接當結果。"],"shots":[{"id":"class","say":"「班級資料」：選好班級，下面是六個工作區","items":[["研究範圍","縣市 → 學校 → 老師 → 班級，再選課程、單元、節次"],["六個工作區","班級總覽、課堂學習歷程、學習成效、研究分析、教學脈絡、進階資料工具"],["帶到別處","把這個班帶到研究探索或下載資料集"],["重新整理","資料讀過會留著；要最新的就按"],["每節課的交件率","點一個點打開那一節"]],"vw":1366,"vh":860,"rects":[[277,204,648,133],[260,360,640,36],[1080,90,203,30],[1248,300,84,36],[285,716,1036,25]]},{"id":"works","say":"「課堂學習歷程」：選一節課，看學生留下的學習證據","items":[["節次","點一節看那一節的時間軸"],["五種看法","作品牆、學生歷程、對話、比較、資料表"],["資料類型","只看文字、修改、AI 對話、照片、影片或錄音"]],"vw":1366,"vh":860,"rects":[[260,458,1086,276],[273,763,378,36],[270,810,725,34]]},{"id":"outcomes","say":"「學習成效」：學習目標達成了多少","items":[["學習成效","三種來源分開看，不合成一個分數"],["學習目標達成","AI 判讀加上老師確認的結果"],["每個單元","點一個單元看逐條目標與每位學生"]],"vw":1366,"vh":860,"rects":[[486,360,90,36],[285,619,107,27],[285,686,1036,148]]},{"id":"cai","say":"「研究分析」：請 AI 依向度歸類","items":[["研究分析","行為分析與逐筆歸類都在這裡"],["行為分析","向度與文獻跟老師端同一份"],["開始分析","送出的只有研究代碼（示範站不能按）"]],"vw":1366,"vh":860,"rects":[[584,360,90,36],[285,693,1036,26],[285,782,173,46]]}]},{"sec":"做研究","who":"研究資訊","lead":"從找方向、編碼、算信度，到把資料下載出來。","flow":["「研究方向」看現有資料可以支持哪些研究、樣本夠不夠","「分析向度」查每個向度的定義、文獻與限制","「編碼複核」建專案：各自獨立編 → 鎖定 → 裁定不一致的","「信度分析」看 alpha、kappa 與交叉表，下載報告","「下載資料集」七步選好班級、時間、欄位再下載","「同意與撤回」處理老師撤回同意的班"],"notes":["下載的檔案只有研究代碼，沒有姓名、日期與班名；不足 5 人的班不輸出。","編碼鎖定前，誰都看不到別人編的，連最高權限也一樣。"],"shots":[{"id":"discovery","say":"「研究方向」：現有資料可以做哪些研究","items":[["範圍","選班級、期間、分析向度"],["可用研究資源","每種資料有幾筆、涵蓋幾位學生"],["研究方向","八個方向，標出資料夠不夠"],["點一個方向","看符合的樣本與被排除的原因"]],"vw":1366,"vh":860,"rects":[[275,186,589,38],[260,311,107,27],[260,675,71,27],[260,714,263,146]]},{"id":"dims","say":"「分析向度」：每個向度的定義與文獻","items":[["搜尋","打向度、文獻或類別"],["看定義與限制","類別怎麼分、什麼情況不能判"],["到編碼複核","用這個向度直接建專案"]],"vw":1366,"vh":860,"rects":[[260,173,146,38],[275,354,90,26],[373,539,95,36]]},{"id":"coding-new","say":"「編碼複核」：六步建一個複核專案","items":[["六個步驟","對象 → 向度 → 班級 → 抽幾筆 → 誰來編 → 確認建立"],["要編的是什麼","學生問 AI 的話、交出的文字、修改前後等"],["下一步","這一步沒選好會寫原因"],["取消","不建了，回到專案列表"]],"vw":1366,"vh":860,"rects":[[260,207,1086,62],[287,335,714,31],[900,697,101,46],[1282,147,64,46]]},{"id":"dataset","say":"「下載資料集」：七步選好再下載","items":[["七個步驟","選班級 → 課程 → 時間 → 資料條件 → 欄位 → 檢查 → 下載"],["要哪些班的資料","勾要的班；人數太少的會標出來"],["下一步","右邊會顯示目前會下載幾班、幾人、幾列"]],"vw":1366,"vh":860,"rects":[[260,183,1086,62],[287,312,714,31],[900,612,101,46]]},{"id":"dash","say":"「研究儀表板」：把關心的數字排成自己的一頁","items":[["全部草稿","回到草稿列表"],["研究問題","寫下這一頁想回答什麼"],["儲存","草稿只有自己看得到"],["圖表模組","選圖表種類與變項"],["下載 CSV","只有編號，沒有日期與班名"]],"vw":1366,"vh":860,"rects":[[285,172,98,36],[285,322,720,72],[285,605,219,36],[285,711,125,27],[608,798,83,36]]},{"id":"consent","say":"「同意與撤回」：同意的班有幾個、有沒有撤回要處理","items":[["四個數字","已同意研究的班、不納入研究的學生、撤回紀錄、待處理"],["待處理","老師撤回後，要刪掉已取出的資料並回覆"]],"vw":1366,"vh":860,"rects":[[260,147,1086,111],[285,299,1036,25]]}]}];
+const CAN = { all: () => true, lead: () => true, acct: w => w !== '研究資訊', data: w => w !== '管理營運' };
+let role = 'all', cur = null, pick = null; // cur = [段, 頁]；頁 0 是流程
+const app = document.getElementById('app');
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const mark = s => esc(s).replace(/「([^」]*)」/g, '<b class="k">「$1」</b>');
+const ok = d => CAN[role](d.who);
+
+function map() {
+  const card = (d, i) => `<button class="sec card ${ok(d) ? '' : 'off'}" data-go="${i},0"><h2><span class="n">${i + 1}</span>${esc(d.sec)}</h2><p>${esc(d.lead)}</p><ol>${d.flow.map(f => `<li>${mark(f)}</li>`).join('')}</ol><span class="go">看這一段 →</span></button>`;
+  const lane = (name, sub, color, idx) => `<div class="lane"><div class="lane-name" style="background:${color}">${name}<small>${sub}</small></div><div class="secs">${idx.map(i => card(DATA[i], i)).join('')}</div></div>`;
+  app.innerHTML = `<p class="intro">研究團隊登入後有兩個工作空間。先在「管理營運」把學校開好，老師與學生開始使用，資料進來後到「研究資訊」做研究。點一段看每一步的畫面。</p>
+    ${lane('管理營運', '帳號管理者、最高權限', '#4a4f6a', [0, 1, 2])}
+    <div class="mid">↓　老師備課、上課；學生用 APP 交文字、照片、錄音、影片，問 AI　↓</div>
+    ${lane('研究資訊', '研究人員、最高權限', '#3f8f7a', [3, 4, 5])}`;
+}
+function page() {
+  const [si, pi] = cur, d = DATA[si], total = d.shots.length + 1;
+  const side = DATA.map((x, i) => `<button class="s ${i === si ? 'on' : ''} ${ok(x) ? '' : 'off'}" data-go="${i},0"><small>${esc(x.who)}</small>${i + 1}　${esc(x.sec)}</button>` +
+    (i === si ? `<button class="p ${pi === 0 ? 'on' : ''}" data-go="${i},0">這一段的流程</button>` + x.shots.map((s, j) => `<button class="p ${pi === j + 1 ? 'on' : ''}" data-go="${i},${j + 1}">${esc(s.say.replace(/[「」]/g, '').split(/[：:，]/)[0])}</button>`).join('') : '')).join('');
+  let body;
+  if (pi === 0) {
+    body = `<p class="say">${esc(d.lead)}</p><div class="flow card"><ol>${d.flow.map(f => `<li><span>${mark(f)}</span></li>`).join('')}</ol><div class="notes"><b>注意事項</b><ul>${d.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div></div>`;
+  } else {
+    const s = d.shots[pi - 1];
+    const boxes = s.rects.map((r, i) => r ? `<div class="box ${pick === i ? 'on' : ''}" data-pick="${i}" style="left:${r[0] / s.vw * 100}%;top:${r[1] / s.vh * 100}%;width:${r[2] / s.vw * 100}%;height:${r[3] / s.vh * 100}%"><i>${i + 1}</i></div>` : '').join('');
+    body = `<p class="say">${mark(s.say)}</p><div class="stage"><div class="shot ${pick !== null ? 'focus' : ''}" data-clear><img src="shots/${s.id}.jpg" alt="${esc(s.say)}">${boxes}</div>
+      <div class="card" style="padding:8px"><ul class="items">${s.items.map(([t, x], i) => `<li class="${pick === i ? 'on' : ''}" data-pick="${i}"><i>${i + 1}</i><div><b>${esc(t)}</b><span>${esc(x)}</span></div></li>`).join('')}</ul><p class="hint">點編號或紅框，畫面上只亮那一個；再點一次取消。</p></div></div>`;
+  }
+  const last = si === DATA.length - 1 && pi === total - 1, first = si === 0 && pi === 0;
+  app.innerHTML = `<div class="wrap"><nav class="side card" aria-label="段落">${side}</nav><section><div class="crumb">${esc(d.who)}｜第 ${si + 1} 段　${esc(d.sec)}${ok(d) ? '' : '　（你選的身分進不去這一段）'}</div>${body}
+    <div class="pager"><button data-step="-1" ${first ? 'disabled' : ''}>← 上一頁</button><span class="at">這一段第 ${pi + 1}／${total} 頁</span><button class="next" data-step="1" ${last ? 'disabled' : ''}>下一頁 →</button></div></section></div>`;
+}
+function render() { cur ? page() : map(); }
+function go(si, pi, push = true) { cur = si === null ? null : [si, pi]; pick = null; if (push) history.pushState(null, '', cur ? `#${si + 1}-${pi}` : '#'); render(); window.scrollTo(0, 0); }
+function step(n) {
+  if (!cur) return n > 0 && go(0, 0);
+  let [si, pi] = cur; pi += n;
+  if (pi > DATA[si].shots.length) { si++; pi = 0; } else if (pi < 0) { si--; if (si >= 0) pi = DATA[si].shots.length; }
+  if (si < 0 || si >= DATA.length) return;
+  go(si, pi);
+}
+function fromHash() { const m = location.hash.match(/^#(\d)-(\d+)$/); if (m && DATA[m[1] - 1] && +m[2] <= DATA[m[1] - 1].shots.length) go(m[1] - 1, +m[2], false); else go(null, 0, false); }
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'), p = e.target.closest('[data-pick]'), st = e.target.closest('[data-step]'), r = e.target.closest('[data-role]');
+  if (g) { const [a, b] = g.dataset.go.split(',').map(Number); go(a, b); }
+  else if (p) { const i = +p.dataset.pick; pick = pick === i ? null : i; render(); }
+  else if (st) step(+st.dataset.step);
+  else if (r) { role = r.dataset.role; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === r)); render(); }
+  else if (e.target.closest('#home')) go(null, 0);
+  else if (e.target.closest('[data-clear]') && pick !== null) { pick = null; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'Escape') go(null, 0); });
+window.addEventListener('popstate', fromHash);
+fromHash();
+</script>
+</body>
+</html>
